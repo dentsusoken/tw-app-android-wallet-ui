@@ -95,6 +95,13 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                     addConfigField("RQES_HOST", rqesHost)
                     addConfigField("RQES_DEEPLINK", "$rqesScheme://$rqesHost$rqesPath")
 
+                    // Proxy configuration
+                    addConfigField("PROXY_ENABLED", false)
+                    addConfigField("PROXY_HOST", "")
+                    addConfigField("PROXY_PORT", 0)
+                    addConfigField("PROXY_USERNAME", "")
+                    addConfigField("PROXY_PASSWORD", "")
+
                     // Manifest placeholders for Wallet deepLink
                     manifestPlaceholders["deepLinkScheme"] = walletScheme
                     manifestPlaceholders["deepLinkHost"] = walletHost

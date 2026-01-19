@@ -17,7 +17,10 @@
 package eu.europa.ec.corelogic.di
 
 import android.content.Context
+import eu.europa.ec.businesslogic.config.AppBuildType
+import eu.europa.ec.businesslogic.config.ConfigLogic
 import eu.europa.ec.businesslogic.controller.log.LogController
+import eu.europa.ec.corelogic.config.ProvideKtorHttpClient
 import eu.europa.ec.corelogic.config.WalletCoreConfig
 import eu.europa.ec.corelogic.config.WalletCoreConfigImpl
 import eu.europa.ec.corelogic.controller.WalletCoreDocumentsController
@@ -43,9 +46,20 @@ class LogicCoreModule
 fun provideEudiWallet(
     context: Context,
     walletCoreConfig: WalletCoreConfig,
-    walletCoreLogController: WalletCoreLogController
+    walletCoreLogController: WalletCoreLogController,
+    configLogic: ConfigLogic
 ): EudiWallet = EudiWallet(context, walletCoreConfig.config) {
     withLogger(walletCoreLogController)
+
+    // Configure custom Ktor HttpClient with proxy support
+    val proxyConfig = configLogic.environmentConfig.proxyConfig
+    val enableLogging = configLogic.appBuildType == AppBuildType.DEBUG
+    withKtorHttpClientFactory {
+        ProvideKtorHttpClient.client(
+            proxyConfig = proxyConfig,
+            enableLogging = enableLogging
+        )
+    }
 }
 
 @Single

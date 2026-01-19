@@ -37,6 +37,11 @@ dependencies {
     implementation(project(LibraryModule.AuthenticationLogic.path))
 
     implementation(libs.androidx.biometric)
+
+    // Ktor with OkHttp engine for proxy support
+    implementation(libs.ktor.okhttp)
+    implementation(libs.ktor.logging)
+    implementation(libs.okhttp.core)
 }
 
 excludeFromKoverReport(

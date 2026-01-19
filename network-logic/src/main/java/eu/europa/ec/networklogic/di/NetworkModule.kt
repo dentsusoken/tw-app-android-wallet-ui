@@ -18,9 +18,12 @@ package eu.europa.ec.networklogic.di
 
 import eu.europa.ec.businesslogic.config.AppBuildType
 import eu.europa.ec.businesslogic.config.ConfigLogic
+import eu.europa.ec.businesslogic.config.ProxyConfig
 import eu.europa.ec.networklogic.api.Api
 import eu.europa.ec.networklogic.api.ApiClient
 import eu.europa.ec.networklogic.api.ApiClientImpl
+import okhttp3.Authenticator
+import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.core.annotation.ComponentScan
@@ -29,6 +32,8 @@ import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.util.concurrent.TimeUnit
 
 @Module
@@ -49,13 +54,41 @@ fun provideOkHttpClient(
     httpLoggingInterceptor: HttpLoggingInterceptor,
     configLogic: ConfigLogic
 ): OkHttpClient {
+    val proxyConfig = configLogic.environmentConfig.proxyConfig
 
     val client = OkHttpClient().newBuilder()
         .readTimeout(configLogic.environmentConfig.readTimeoutSeconds, TimeUnit.SECONDS)
         .connectTimeout(configLogic.environmentConfig.connectTimeoutSeconds, TimeUnit.SECONDS)
         .addInterceptor(httpLoggingInterceptor)
 
+    // Configure proxy if enabled and valid
+    if (proxyConfig.isValid) {
+        client.proxy(
+            Proxy(
+                Proxy.Type.HTTP,
+                InetSocketAddress(proxyConfig.host, proxyConfig.port)
+            )
+        )
+
+        // Configure proxy authentication if credentials are provided
+        if (proxyConfig.hasCredentials) {
+            client.proxyAuthenticator(createProxyAuthenticator(proxyConfig))
+        }
+    }
+
     return client.build()
+}
+
+/**
+ * Creates an authenticator for proxy authentication using Basic Auth.
+ */
+private fun createProxyAuthenticator(proxyConfig: ProxyConfig): Authenticator {
+    return Authenticator { _, response ->
+        val credential = Credentials.basic(proxyConfig.username, proxyConfig.password)
+        response.request.newBuilder()
+            .header("Proxy-Authorization", credential)
+            .build()
+    }
 }
 
 @Factory

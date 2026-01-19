@@ -76,6 +76,18 @@ abstract class EnvironmentConfig {
     val connectTimeoutSeconds: Long get() = 60
     val readTimeoutSeconds: Long get() = 60
 
+    /**
+     * Proxy configuration loaded from BuildConfig.
+     */
+    val proxyConfig: ProxyConfig
+        get() = ProxyConfig(
+            enabled = BuildConfig.PROXY_ENABLED,
+            host = BuildConfig.PROXY_HOST,
+            port = BuildConfig.PROXY_PORT,
+            username = BuildConfig.PROXY_USERNAME,
+            password = BuildConfig.PROXY_PASSWORD
+        )
+
     abstract fun getServerHost(): String
     sealed class ServerConfig {
         data object Debug : ServerConfig()
