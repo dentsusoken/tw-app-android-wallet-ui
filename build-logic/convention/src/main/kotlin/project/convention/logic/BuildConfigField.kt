@@ -27,5 +27,16 @@ inline fun <reified ValueT> VariantDimension.addConfigField(
         is String -> "\"$value\""
         else -> value
     }.toString()
-    buildConfigField(ValueT::class.java.simpleName, name, resolvedValue)
+
+    // Map Kotlin/Java boxed types to primitive type names for BuildConfig
+    val typeName = when (ValueT::class) {
+        Boolean::class -> "boolean"
+        Int::class -> "int"
+        Long::class -> "long"
+        Float::class -> "float"
+        Double::class -> "double"
+        else -> ValueT::class.java.simpleName
+    }
+
+    buildConfigField(typeName, name, resolvedValue)
 }

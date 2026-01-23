@@ -78,12 +78,13 @@ abstract class EnvironmentConfig {
 
     /**
      * Proxy configuration loaded from BuildConfig.
+     * Note: BuildConfig values from secrets plugin are Strings, so we need to parse them.
      */
     val proxyConfig: ProxyConfig
         get() = ProxyConfig(
-            enabled = BuildConfig.PROXY_ENABLED,
+            enabled = BuildConfig.PROXY_ENABLED.toBoolean(),
             host = BuildConfig.PROXY_HOST,
-            port = BuildConfig.PROXY_PORT,
+            port = BuildConfig.PROXY_PORT.toIntOrNull() ?: 0,
             username = BuildConfig.PROXY_USERNAME,
             password = BuildConfig.PROXY_PASSWORD
         )
